@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyMathGuide — YouTube Presenter Studio</title>
+  <link rel="icon" type="image/png" href="/api/favicon" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<!-- Normalized objectBoundingBox SVG clipPaths so Heart & Star center at any size -->
+<svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+  <defs>
+    <clipPath id="heartClip" clipPathUnits="objectBoundingBox">
+      <path d="M 0.50 0.90 C 0.50 0.90 0.06 0.61 0.06 0.31 C 0.06 0.14 0.19 0.05 0.33 0.05 C 0.42 0.05 0.48 0.10 0.50 0.16 C 0.52 0.10 0.58 0.05 0.67 0.05 C 0.81 0.05 0.94 0.14 0.94 0.31 C 0.94 0.61 0.50 0.90 0.50 0.90 Z" />
+    </clipPath>
+    <clipPath id="starClip" clipPathUnits="objectBoundingBox">
+      <polygon points="0.50,0.03 0.62,0.35 0.97,0.36 0.69,0.57 0.79,0.91 0.50,0.71 0.21,0.91 0.31,0.57 0.03,0.36 0.38,0.35" />
+    </clipPath>
+  </defs>
+</svg>
+
+<div class="studio-app">
+  <!-- Restore Left Menu Pill -->
+  <button class="rail-restore-btn" id="railRestoreBtn" title="Open Menu (M)">☰ Menu</button>
+
+  <!-- Left Collapsible Menu Bar -->
+  <aside class="left-rail" id="leftRail">
+    <div class="rail-header">
+      <div class="rail-brand">
+        <img class="rail-logo-wide" id="brandLogoImg" src="/api/logo" alt="MyMathGuide" />
+      </div>
+      <button class="btn" id="collapseRailBtn" title="Minimize Menu (M)">«</button>
+    </div>
+
+    <!-- Quick-Action Presenter Bar (docked above Image Deck) -->
+    <div class="quick-bar" id="quickBar">
+      <button class="btn qbtn" id="qPenBtn" title="Pen on Slide">✏️ Pen</button>
+      <button class="btn qbtn" id="qEraserBtn" title="Partial Eraser on Slide & Board (E)">🧹 Eraser</button>
+      <button class="btn qbtn" id="qLaserBtn" title="Laser Pointer & Trail (W)">🔴 Laser</button>
+      <button class="btn qbtn" id="qHideBoardBtn" title="Hide/Show Whiteboard (2)">◫ Hide Board</button>
+      <button class="btn qbtn" id="qEffectsBtn" title="42 Celebration & Math Effects (G)">🎉 Effects</button>
+      <button class="btn qbtn" id="autoMatchFxBtn" title="Trigger Content-Matched Effect for This Slide (Alt+Click anywhere to pop at cursor)">✨ Auto FX</button>
+      <button class="btn qbtn active" id="qSoundBtn" title="Toggle Sound Effects">🔊 SFX</button>
+      <button class="btn btn-green qbtn" id="qRecordBtn" title="Start Fullscreen Screen + Mic + SFX Recording">⏺ Start Recording</button>
+    </div>
+
+    <!-- Main Studio Controls View -->
+    <div class="rail-view" id="railMainView">
+
+    <!-- Deck & Multi-Slide Navigation -->
+    <div class="section-card">
+      <div class="section-title">
+        <span>Image Deck</span>
+        <span id="slideCounter">000 / 000</span>
+      </div>
+      <select class="select-box" id="deckSelect" title="Switch image folder"></select>
+      <select class="select-box" id="slideSelect" title="Jump to primary image"></select>
+      <div class="grid-2">
+        <button class="btn" id="prevBtn">◀ Prev</button>
+        <button class="btn" id="nextBtn">Next ▶</button>
+      </div>
+      <div class="row">
+        <select class="select-box" id="animSelect" style="flex:1;">
+          <option value="slide">Anim: Slide</option>
+          <option value="fade">Anim: Fade</option>
+          <option value="zoom">Anim: Zoom</option>
+          <option value="none">Anim: None</option>
+        </select>
+      </div>
+      <div class="section-title" style="margin-top:2px;">
+        <span>Multi-Image View</span>
+        <button class="btn" id="multiDirBtn" style="padding:2px 7px;font-size:10px;" title="Toggle Stacked (Top/Bottom) or Side-by-Side">↕ Stacked</button>
+      </div>
+      <div class="grid-3">
+        <button class="btn active" data-multi="1">1 Img</button>
+        <button class="btn" data-multi="2">2 Imgs</button>
+        <button class="btn" data-multi="3">3 Imgs</button>
+      </div>
+      <select class="select-box hidden" id="slideSelect2" title="Pick 2nd image"></select>
+      <select class="select-box hidden" id="slideSelect3" title="Pick 3rd image"></select>
+    </div>
+
+    <!-- Slide Presenter Tools -->
+    <div class="section-card">
+      <div class="section-title">
+        <span>Slide Tools (Pinch Zoom)</span>
+      </div>
+      <div class="grid-2">
+        <button class="btn" id="markSlideBtn" title="Draw directly on slide image">✏️ Pen on Slide</button>
+        <button class="btn" id="eraseSlideBtn" title="Partially erase marks on slide">🧹 Erase Slide</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn" id="laserBtn" title="Glowing Laser Pointer + Trail (W)">🔴 Laser</button>
+        <button class="btn" id="spotlightBtn" title="Spotlight (X)">🔦 Spotlight</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn" id="clearSlideMarkBtn" title="Clear all marks on slide">🗑 Clear Marks</button>
+        <button class="btn" id="focusZoomBtn" title="Smooth 1.8x Focus Zoom">🔍 Focus 1.8×</button>
+      </div>
+      <div class="row" style="justify-content:space-between;">
+        <span style="font-size:11px;color:var(--muted);">Laser Tail</span>
+        <input type="range" id="laserTrailRange" min="0" max="1200" step="50" value="450" style="flex:1;accent-color:#ef4444;" />
+        <span id="laserTrailLabel" style="font-size:11px;width:36px;text-align:right;">450ms</span>
+      </div>
+      <button class="btn" id="resetZoomBtn" title="Reset slide zoom (Double-click)">↺ Reset Zoom (1×)</button>
+    </div>
+
+    <!-- Whiteboard & Pen Tools -->
+    <div class="section-card">
+      <div class="section-title">
+        <span>Pen &amp; Board</span>
+        <span id="boardPageLabel">1 / 1</span>
+      </div>
+      <div class="grid-4">
+        <button class="btn active" data-tool="pen" title="Pen (P)">✏️</button>
+        <button class="btn" data-tool="highlighter" title="Highlighter">🖍️</button>
+        <button class="btn" data-tool="arrow" title="Arrow (A)">↗</button>
+        <button class="btn" data-tool="line" title="Line (L)">╱</button>
+        <button class="btn" data-tool="rect" title="Box (R)">▭</button>
+        <button class="btn" data-tool="circle" title="Circle (O)">◯</button>
+        <button class="btn" data-tool="text" title="Text (T)">T</button>
+        <button class="btn" data-tool="eraser" title="Partial Eraser (E)">🧹</button>
+      </div>
+      <div class="row" style="justify-content:space-between;">
+        <span style="font-size:11px;color:var(--muted);">Size</span>
+        <input type="range" id="penSizeRange" min="2" max="20" value="4" style="flex:1;accent-color:var(--accent);" />
+        <span id="penSizeLabel" style="font-size:11px;width:22px;text-align:right;">4</span>
+      </div>
+      <div class="row" id="colorSwatches">
+        <div class="swatch active" data-color="#f8fafc" style="background:#f8fafc;"></div>
+        <div class="swatch" data-color="#0f172a" style="background:#0f172a;border-color:#475569;"></div>
+        <div class="swatch" data-color="#38bdf8" style="background:#38bdf8;"></div>
+        <div class="swatch" data-color="#fbbf24" style="background:#fbbf24;"></div>
+        <div class="swatch" data-color="#fb7185" style="background:#fb7185;"></div>
+        <div class="swatch" data-color="#34d399" style="background:#34d399;"></div>
+      </div>
+      <div class="grid-4">
+        <button class="btn" id="undoBtn" title="Undo">↩</button>
+        <button class="btn" id="redoBtn" title="Redo">↪</button>
+        <button class="btn" id="clearBoardBtn" title="Clear Board (C)">🗑</button>
+        <button class="btn" id="themeBoardBtn" title="Board Theme">🎨</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn" id="prevBoardPageBtn">◀ Page</button>
+        <button class="btn" id="addBoardPageBtn">+ New Page</button>
+      </div>
+      <div class="row" style="gap:4px;">
+        <button class="btn stamp-btn" data-stamp="✔" title="Stamp Correct">✔</button>
+        <button class="btn stamp-btn" data-stamp="✘" title="Stamp Mistake">✘</button>
+        <button class="btn stamp-btn" data-stamp="★" title="Stamp Key Formula">★</button>
+        <button class="btn stamp-btn" data-stamp="Step 1" title="Stamp Step 1">S1</button>
+        <button class="btn stamp-btn" data-stamp="Step 2" title="Stamp Step 2">S2</button>
+        <button class="btn stamp-btn" data-stamp="Step 3" title="Stamp Step 3">S3</button>
+      </div>
+    </div>
+
+    <!-- Layout, Webcam & Subscribe Marquee -->
+    <div class="section-card">
+      <div class="section-title"><span>Layout &amp; Camera</span></div>
+      <div class="grid-3">
+        <button class="btn active" data-layout="split" title="Split Left/Right (1)">◫ L | R</button>
+        <button class="btn" data-layout="stack" title="Stack Top/Bottom (5)">☰ T / B</button>
+        <button class="btn" data-layout="slide" title="Full Slide, Hide Board (2)">🖼 Slide</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn" data-layout="board" title="Full Board (3)">📝 Board</button>
+        <button class="btn" data-layout="cam" title="Camera Focus (4)">🎥 Cam</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="camToggleBtn" style="flex:1;">📷 Webcam Off</button>
+        <select class="select-box" id="camShapeSelect" style="width:98px;" title="Webcam Shape">
+          <option value="circle">● Circle</option>
+          <option value="square">■ Square</option>
+          <option value="star">★ Star</option>
+          <option value="heart">♥ Heart</option>
+          <option value="hexagon">⬡ Hex</option>
+          <option value="diamond">◆ Diamond</option>
+          <option value="oval">⬭ Oval</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="btn" id="marqueeBtn" style="flex:1;" title="Toggle Subscribe Marquee (S)">📢 Marquee (S)</button>
+        <button class="btn" id="marqueeSpeedBtn" style="width:62px;" title="Marquee Speed">Slow</button>
+      </div>
+      <div class="row" style="justify-content:space-between;">
+        <span style="font-size:11px;color:var(--muted);">Cam Bright</span>
+        <input type="range" id="camBrightRange" min="70" max="150" value="105" style="flex:1;accent-color:var(--accent);" />
+      </div>
+    </div>
+
+    <!-- Creator Tools (Chapter Card, Notes, Solve Timer) -->
+    <div class="section-card">
+      <div class="section-title"><span>Creator Tools</span></div>
+      <div class="row">
+        <input type="text" class="select-box" id="chapterInput" placeholder="Chapter title (e.g. Self-Attention)" style="flex:1;" />
+        <button class="btn" id="showChapterBtn" title="Show Lower-Third Card (5s)">🏷</button>
+      </div>
+      <div class="grid-3">
+        <button class="btn" id="notesToggleBtn" title="Toggle Speaker Notes">🗒 Notes</button>
+        <button class="btn" id="timer1mBtn" title="Start 1-min Solve Timer">⏱ 1m</button>
+        <button class="btn" id="timer2mBtn" title="Start 2-min Solve Timer">⏱ 2m</button>
+      </div>
+    </div>
+
+    <!-- Recording & Voice Controls -->
+    <div class="section-card">
+      <div class="section-title">
+        <span>Voice &amp; Recording</span>
+        <button class="btn" id="recheckBtn" style="padding:2px 6px;font-size:10px;">Check</button>
+      </div>
+      <div class="mic-meter" title="Live Microphone Level">
+        <div class="mic-fill" id="micFill"></div>
+      </div>
+      <div class="row" style="justify-content:space-between;">
+        <span style="font-size:11px;color:var(--muted);">Mic Vol</span>
+        <input type="range" id="micGainRange" min="0" max="200" step="5" value="100" style="flex:1;accent-color:#10b981;" />
+        <span id="micGainLabel" style="font-size:11px;width:36px;text-align:right;">100%</span>
+      </div>
+      <button class="btn" id="testMicBtn" title="Record 3s of your voice and play it back">🎙 Test Mic (3s)</button>
+      <div class="grid-2">
+        <button class="btn" id="snapThumbBtn" title="Save Screenshot PNG">📸 Snap PNG</button>
+        <button class="btn" id="fsBtn" title="Toggle Fullscreen (F)">⛶ Fullscreen</button>
+      </div>
+    </div>
+    </div><!-- /railMainView -->
+
+    <!-- In-Rail Effects Presenter View (replaces deck controls without covering stage) -->
+    <div class="rail-view hidden" id="railEffectsView">
+      <div class="section-card">
+        <div class="section-title">
+          <span>🎉 Effects &amp; SFX (42)</span>
+          <button class="btn" id="closeEffectsBtn" style="padding:2px 8px;font-size:11px;">← Back</button>
+        </div>
+        <div class="effects-tabs" id="effectsTabs">
+          <button class="btn active" data-cat="all">All (42)</button>
+          <button class="btn" data-cat="bursts">Bursts</button>
+          <button class="btn" data-cat="reactions">Reactions</button>
+          <button class="btn" data-cat="math">Math</button>
+          <button class="btn" data-cat="energy">Energy</button>
+          <button class="btn" data-cat="callouts">Callouts</button>
+        </div>
+      </div>
+      <div class="effects-grid" id="effectsGrid"></div>
+    </div>
+  </aside>
+
+  <!-- Full-Screen Stage -->
+  <main class="stage-workspace" id="stageWorkspace">
+    <!-- Slide Pane -->
+    <section class="slide-pane" id="slidePane">
+      <div class="slide-viewport" id="slideViewport">
+        <div class="slide-zoom-layer" id="slideZoomLayer">
+          <img class="slide-img" id="slideImg1" alt="Slide 1" />
+          <img class="slide-img hidden" id="slideImg2" alt="Slide 2" />
+          <img class="slide-img hidden" id="slideImg3" alt="Slide 3" />
+        </div>
+        <canvas id="slideMarkCanvas"></canvas>
+        <canvas id="laserTrailCanvas"></canvas>
+        <div class="spotlight-overlay" id="spotlightOverlay"></div>
+        <div class="laser-dot" id="laserDot"></div>
+
+        <button class="float-arrow float-prev" id="floatPrev">‹</button>
+        <button class="float-arrow float-next" id="floatNext">›</button>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </section>
+
+    <div class="resizer" id="resizer"></div>
+
+    <!-- Right / Bottom Board Pane -->
+    <section class="board-pane theme-dark grid-on" id="boardPane">
+      <canvas id="boardCanvas"></canvas>
+      <input type="text" class="board-text-input" id="boardTextInput" placeholder="Type & Enter..." />
+    </section>
+  </main>
+
+  <!-- Fullscreen Effects Canvas Overlay -->
+  <canvas id="effectsCanvas"></canvas>
+
+  <!-- Draggable + Resizable Shaped Webcam PiP -->
+  <div class="webcam-pip shape-circle" id="webcamPip">
+    <div class="webcam-frame">
+      <video id="webcamVideo" autoplay muted playsinline></video>
+    </div>
+    <div class="webcam-resize-handle" id="webcamResizeHandle" title="Drag to resize camera (or scroll wheel)"></div>
+  </div>
+
+  <!-- Lower-Third Chapter Title Card -->
+  <div class="lower-third-card" id="lowerThirdCard">
+    <div class="lt-badge">MYMATHGUIDE</div>
+    <div class="lt-title" id="lowerThirdTitle">Module 1: Introduction</div>
+  </div>
+
+  <!-- Floating Speaker Notes / Teleprompter -->
+  <div class="notes-float" id="notesFloat">
+    <div class="notes-head">
+      <span>🗒 Speaker Notes</span>
+      <button class="btn" id="closeNotesBtn" style="padding:1px 6px;font-size:10px;">✕</button>
+    </div>
+    <textarea id="notesTextarea" placeholder="Type your talking points here (auto-saved)..."></textarea>
+  </div>
+
+  <!-- Solve / Pause Countdown Pill -->
+  <div class="solve-timer-pill" id="solveTimerPill">
+    <span>⏱</span>
+    <span id="solveTimerText">01:00</span>
+    <button class="btn" id="stopSolveTimerBtn" style="padding:1px 6px;font-size:10px;">✕</button>
+  </div>
+
+  <!-- Bottom Subscribe + MyMathGuide Logo Marquee -->
+  <div class="marquee-bar" id="marqueeBar">
+    <div class="marquee-track" id="marqueeTrack">
+      <span class="marquee-item">
+        <img src="/api/logo" alt="MyMathGuide" />
+        <span class="sub-pill">SUBSCRIBE</span>
+        <span class="trainer-pill">Your Trainer: Anand Goel</span>
+        <span>Visit <strong>mymathguide.com</strong> for a Pictorial View of Mathematics</span>
+      </span>
+      <span class="marquee-item">
+        <img src="/api/logo" alt="MyMathGuide" />
+        <span class="sub-pill">PLAYLISTS &amp; MODULES</span>
+        <span>Build LLMs From Scratch • AI &amp; ML Mathematics • Linear Algebra • Calculus — Like, Share &amp; Subscribe!</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- Floating Recording Pill -->
+  <div class="rec-pill" id="recPill">
+    <span class="rec-dot"></span>
+    <span id="recTimer">00:00</span>
+    <button class="btn" id="switchSourceBtn" style="padding:2px 8px;" title="Switch between Entire Screen, Window, or Tab while recording">🔄 Switch Screen/Tab</button>
+    <button class="btn" id="pauseBtn" style="padding:2px 7px;">⏸</button>
+    <button class="btn btn-red" id="stopBtn" style="padding:2px 8px;">⏹ Stop</button>
+  </div>
+
+  <!-- 3-2-1 Countdown -->
+  <div class="countdown-overlay" id="countdownOverlay">3</div>
+
+  <!-- Toast Notification -->
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <!-- Pre-Flight Health Check Modal -->
+  <div class="preflight-modal" id="preflightModal">
+    <div class="preflight-card">
+      <h3 style="font-size:16px;">Studio Pre-Flight Check</h3>
+      <p style="font-size:12px;color:var(--muted);">
+        Verifying Python backend, FFmpeg, image folders, and microphone access.
+      </p>
+      <div id="preflightList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div class="row" style="justify-content:flex-end;margin-top:6px;">
+        <button class="btn" id="retryChecksBtn">↻ Re-check</button>
+        <button class="btn btn-green" id="closeModalBtn">Continue to Studio</button>
+      </div>
+    </div>
+  </div>
+  <!-- Post-Recording Preview Modal -->
+  <div class="preflight-modal" id="recPreviewModal">
+    <div class="preflight-card" style="width:min(660px,95vw);">
+      <h3 style="font-size:16px;">Recording Saved &amp; Compressed</h3>
+      <p id="recPreviewMeta" style="font-size:12px;color:var(--muted);"></p>
+      <video id="recPreviewVideo" controls style="width:100%;max-height:360px;border-radius:10px;background:#000;"></video>
+      <div class="row" style="justify-content:flex-end;margin-top:4px;">
+        <a class="btn btn-green" id="recDownloadLink" download>⬇ Download MP4</a>
+        <button class="btn" id="closeRecPreviewBtn">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="whiteboard.js"></script>
+<script src="effects.js"></script>
+<script src="recorder.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
